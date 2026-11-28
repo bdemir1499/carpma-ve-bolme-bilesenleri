@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Çarpma-Bölme Bileşenleri ve Problemler Atölyesi • S.130-134</title>
+    <style>
+        :root {
+            --emerald: #00796b;
+            --emerald-dark: #004d40;
+            --mint-bg: #e5f7f3;
+            --blue: #1565c0;
+            --blue-dark: #0a3d8f;
+            --blue-bg: #eaf4ff;
+            --orange: #ff7a00;
+            --orange-dark: #c25700;
+            --yellow: #f5b800;
+            --yellow-dark: #b28000;
+            --green: #58a728;
+            --green-dark: #3b7418;
+            --red: #e02424;
+            --red-dark: #9b1c1c;
+            --dark: #14283c;
+            --panel-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            background: linear-gradient(180deg, #dff4ef 0%, #eaf4ff 55%, #e1eefb 100%);
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .bg-bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .bottom-stripe {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 26px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(0, 121, 107, 0.1) 0px, rgba(0, 121, 107, 0.1) 24px,
+                rgba(21, 101, 192, 0.1) 24px, rgba(21, 101, 192, 0.1) 48px
+            );
+            border-top: 2px solid rgba(0, 121, 107, 0.18);
+            z-index: 0;
+            pointer-events: none;
+        }
+        #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+
+        /* ÜST HUD (İSİM KUTUSU TAM ORTADA) */
+        .top-hud {
+            width: calc(100% - 14px);
+            max-width: 1360px;
+            padding: 4px 0 3px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            z-index: 15;
+            flex-shrink: 0;
+        }
+        .hud-left { grid-column: 1; justify-self: start; display: flex; align-items: center; gap: 6px; }
+        .creator-pill {
+            grid-column: 2;
+            justify-self: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 2.5px solid var(--emerald);
+            border-radius: 22px;
+            padding: 3px 14px;
+            box-shadow: 0 3px 0 rgba(0, 77, 64, 0.2);
+        }
+        .creator-name { font-weight: 900; font-size: clamp(12.5px, 1.4vw, 15.5px); color: var(--dark); white-space: nowrap; }
+        .creator-insta {
+            background: linear-gradient(180deg, var(--orange), #e86900);
+            color: #fff;
+            text-decoration: none;
+            font-size: clamp(11px, 1.2vw, 13px);
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 14px;
+            box-shadow: 0 2px 0 var(--orange-dark);
+            white-space: nowrap;
+        }
+        .hud-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 6px; }
+        .hud-chip {
+            background: #ffffff;
+            color: var(--dark);
+            border: 2.5px solid var(--blue);
+            border-radius: 14px;
+            padding: 3px 11px;
+            font-size: clamp(12px, 1.3vw, 14.5px);
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 3px 0 rgba(21, 101, 192, 0.24);
+            white-space: nowrap;
+        }
+        .hud-chip span { color: var(--red); }
+        .btn-sound {
+            background: #ffffff;
+            color: var(--blue);
+            border: 2.5px solid var(--blue);
+            border-radius: 11px;
+            width: 31px;
+            height: 31px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 rgba(21, 101, 192, 0.24);
+        }
+
+        /* 5 SAYFA SEKMESİ (S.130 -> S.134) */
+        .page-tabs {
+            width: calc(100% - 14px);
+            max-width: 1360px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 5px;
+            z-index: 15;
+            flex-shrink: 0;
+        }
+        .page-tab {
+            background: #ffffff;
+            border: 2px solid var(--emerald);
+            border-radius: 10px;
+            padding: 5px 4px;
+            font-size: clamp(11px, 1.18vw, 13.5px);
+            font-weight: 900;
+            color: var(--emerald-dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 3px 0 var(--emerald-dark);
+            transition: all 0.14s;
+            white-space: nowrap;
+        }
+        .page-tab.active {
+            background: linear-gradient(180deg, #ff8f1f 0%, var(--orange) 100%);
+            color: #ffffff;
+            border-color: var(--orange-dark);
+            box-shadow: 0 3px 0 var(--orange-dark);
+        }
+        .page-tab.done-p {
+            background: var(--green);
+            color: #ffffff;
+            border-color: var(--green-dark);
+            box-shadow: 0 3px 0 var(--green-dark);
+        }
+        .page-tab.active.done-p {
+            background: linear-gradient(180deg, #ff8f1f 0%, var(--orange) 100%);
+            border-color: var(--orange-dark);
+            box-shadow: 0 3px 0 var(--orange-dark);
+        }
+
+        /* ANA OYUN KABUĞU */
+        #stage-shell {
+            width: calc(100% - 14px);
+            max-width: 1360px;
+            flex: 1 1 auto;
+            min-height: 0;
+            margin-bottom: 6px;
+            background: var(--panel-bg);
+            border: 3.5px solid var(--emerald);
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0, 77, 64, 0.15), 0 4px 0 var(--emerald-dark);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 5;
+        }
+
+        /* MERKEZİ FİLİGRAN */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: clamp(26px, 5vw, 58px);
+            font-weight: 900;
+            color: rgba(0, 121, 107, 0.05);
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 0;
+        }
+
+        .stage-head {
+            background: linear-gradient(90deg, var(--emerald) 0%, #0a8d7e 55%, var(--blue) 100%);
+            color: #fff;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 4px solid var(--yellow);
+            flex-shrink: 0;
+            z-index: 2;
+        }
+        .head-title {
+            font-size: clamp(13.5px, 1.5vw, 18.5px);
+            font-weight: 900;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+        #stage-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .page-pill {
+            background: var(--red);
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-weight: 900;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 2px 0 var(--red-dark);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .head-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .nav-mini {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            color: #fff;
+            border-radius: 9px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .nav-mini:disabled { opacity: 0.4; cursor: default; }
+
+        .progress-track { width: 100%; height: 6px; background: #d6ebe6; flex-shrink: 0; z-index: 2; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green)); transition: width 0.3s ease; }
+
+        /* İÇERİK GÖVDESİ */
+        .stage-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: clamp(6px, 1vh, 12px) clamp(10px, 1.5vw, 18px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(7px, 1vh, 10px);
+            z-index: 2;
+        }
+
+        /* SENARYO KARTI */
+        .scenario-card {
+            width: 100%;
+            max-width: 1180px;
+            background: var(--blue-bg);
+            border: 2.5px solid var(--blue);
+            border-left: 7px solid var(--orange);
+            border-radius: 13px;
+            padding: 8px 14px;
+            box-shadow: 0 3px 8px rgba(21, 101, 192, 0.08);
+            flex-shrink: 0;
+        }
+        .scenario-text {
+            font-size: clamp(13.5px, 1.35vw, 16.5px);
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1.38;
+        }
+        .scenario-text b { color: var(--blue-dark); font-weight: 900; }
+
+        /* 2 SÜTUNLU ÇALIŞMA ALANI */
+        .workspace-grid {
+            width: 100%;
+            max-width: 1180px;
+            display: grid;
+            grid-template-columns: 1.05fr 1.05fr;
+            gap: 11px;
+            align-items: stretch;
+        }
+        .model-box {
+            background: var(--mint-bg);
+            border: 3px solid var(--emerald);
+            border-radius: 15px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 4px 0 rgba(0, 77, 64, 0.14);
+        }
+        .right-box {
+            background: var(--blue-bg);
+            border: 3px solid var(--blue);
+            border-radius: 15px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 4px 0 rgba(10, 61, 143, 0.14);
+        }
+
+        .box-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .pill-title {
+            background: var(--emerald);
+            color: #fff;
+            font-size: clamp(12.5px, 1.25vw, 15px);
+            font-weight: 900;
+            padding: 4px 11px;
+            border-radius: 9px;
+            box-shadow: 0 2.5px 0 var(--emerald-dark);
+        }
+        .pill-stat {
+            background: #fff8db;
+            border: 2px solid var(--yellow-dark);
+            color: #7a5200;
+            font-size: clamp(12px, 1.25vw, 14.5px);
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 9px;
+            white-space: nowrap;
+        }
+
+        /* SINIF TAHTASI (SAYFA 130 ETKİNLİK 3) */
+        .chalkboard {
+            width: 100%;
+            background: #b8d5c2;
+            border: 8px solid #b4692c;
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.16), 0 5px 0 #7c4418;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .chalk-eq-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .chalk-card {
+            background: rgba(255, 255, 255, 0.72);
+            border: 2.5px solid #2e5a44;
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            font-weight: 900;
+            font-size: clamp(15px, 1.65vw, 19px);
+            color: #14283c;
+            min-width: 135px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .chalk-card.hl-chalk {
+            background: #fffbeb;
+            border-color: var(--orange);
+            transform: scale(1.04);
+            box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+        }
+        .chalk-num-btn {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 900;
+            transition: all 0.15s;
+        }
+        .chalk-num-btn.c-blue { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
+        .chalk-num-btn.c-pink { background: #fce7f3; color: #be185d; border-color: #f472b6; }
+        .chalk-num-btn.c-purp { background: #ede9fe; color: #6d28d9; border-color: #a78bfa; }
+        .chalk-num-btn.hidden-num { background: #fef08a; color: #b45309; border: 2.5px dashed #d97706; }
+
+        /* ÇOKLU SORU IZGARASI (ÖRNEK 3 & ÖRNEK 4) */
+        .multi-grid-6 {
+            width: 100%;
+            max-width: 1180px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+        .multi-grid-9 {
+            width: 100%;
+            max-width: 1180px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .mini-q-card {
+            background: #ffffff;
+            border: 2.5px solid var(--blue);
+            border-radius: 13px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 3.5px 0 rgba(21, 101, 192, 0.2);
+            transition: all 0.2s;
+        }
+        .mini-q-card.solved {
+            border-color: var(--green);
+            background: #f0fdf4;
+            box-shadow: 0 3.5px 0 rgba(59, 116, 24, 0.25);
+        }
+        .mini-eq {
+            font-size: clamp(14.5px, 1.45vw, 17.5px);
+            font-weight: 900;
+            color: var(--dark);
+            text-align: center;
+            background: var(--mint-bg);
+            border-radius: 8px;
+            padding: 5px 6px;
+        }
+        .mini-eq .blank {
+            display: inline-block;
+            min-width: 44px;
+            padding: 0 6px;
+            border-bottom: 3px dashed var(--orange);
+            color: var(--orange-dark);
+        }
+        .mini-q-card.solved .mini-eq .blank {
+            border-bottom-color: var(--green);
+            color: var(--green-dark);
+            background: #dcfce7;
+            border-radius: 6px;
+        }
+        .hint-strip {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #92400e;
+            background: #fffbeb;
+            border: 1.5px dashed #f59e0b;
+            border-radius: 7px;
+            padding: 3px 6px;
+            text-align: center;
+        }
+
+        /* TABLO & DİJİTAL SAAT */
+        .book-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: clamp(13px, 1.3vw, 15px);
+            font-weight: 800;
+            border: 2px solid var(--emerald);
+        }
+        .book-table th { background: var(--emerald); color: #fff; padding: 6px 8px; text-align: center; }
+        .book-table td { background: #fff; color: var(--dark); padding: 6px 8px; text-align: center; border-top: 1.5px solid #b2dfdb; }
+        .book-table td.done-td { background: #dcfce7; color: var(--green-dark); }
+
+        .digital-clock {
+            background: #0f172a;
+            color: #4ade80;
+            border: 4px solid #38bdf8;
+            border-radius: 14px;
+            padding: 8px 22px;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(24px, 3vw, 36px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 15px rgba(15, 23, 42, 0.28);
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+
+        /* BİSİKLET MAĞAZASI (SAYFA 134) */
+        .bike-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .bike-card {
+            background: #ffffff;
+            border: 3px solid #93c5fd;
+            border-radius: 13px;
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .bike-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+        .bike-card.picked {
+            border-color: var(--orange);
+            background: #fff7ed;
+            box-shadow: 0 4px 0 var(--orange-dark), 0 0 0 3px rgba(255, 122, 0, 0.25);
+        }
+        .bike-price {
+            background: var(--red);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 2px 11px;
+            border-radius: 8px;
+        }
+
+        /* İLERLEME ÇUBUKLARI (MÜREKKEP, TAKSİT, FIRIN) */
+        .meter-wrap {
+            width: 100%;
+            height: 16px;
+            background: #e2e8f0;
+            border: 2px solid #64748b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .meter-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* ALT SORU KARTLARI & SEÇENEKLER */
+        .steps-stack {
+            width: 100%;
+            max-width: 1180px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sub-step {
+            background: #ffffff;
+            border: 2.5px solid #90caf9;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            transition: all 0.25s;
+        }
+        .sub-step.locked { opacity: 0.45; pointer-events: none; }
+        .sub-step.solved { background: #f0fdf4; border-color: var(--green); }
+        .sub-q { font-size: clamp(13.5px, 1.38vw, 16.5px); font-weight: 800; color: var(--dark); line-height: 1.35; }
+
+        .choice-row { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; }
+        .choice-btn {
+            flex: 1 1 92px;
+            background: #ffffff;
+            border: 2.5px solid var(--blue);
+            border-radius: 10px;
+            padding: 7px 9px;
+            font-size: clamp(13px, 1.35vw, 16px);
+            font-weight: 900;
+            color: var(--dark);
+            cursor: pointer;
+            box-shadow: 0 3.5px 0 var(--blue-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 5px;
+            transition: all 0.12s;
+        }
+        .choice-btn:hover { background: #e8f2ff; transform: translateY(-1px); }
+        .choice-btn:active { transform: translateY(3px); box-shadow: none; }
+        .choice-btn.correct { background: var(--green); border-color: var(--green-dark); color: #fff; box-shadow: 0 3.5px 0 var(--green-dark); }
+        .choice-btn.wrong { background: var(--red); border-color: var(--red-dark); color: #fff; box-shadow: 0 3.5px 0 var(--red-dark); animation: shake 0.35s; }
+
+        /* KONTROL BUTONLARI */
+        .controls-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; width: 100%; }
+        .btn-action {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 11px;
+            font-size: clamp(12.5px, 1.3vw, 15px);
+            font-weight: 900;
+            cursor: pointer;
+            background: linear-gradient(180deg, #ffca28, var(--yellow));
+            color: #3d2800;
+            box-shadow: 0 3.5px 0 var(--yellow-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: transform 0.1s;
+        }
+        .btn-action:active { transform: translateY(3px); box-shadow: none; }
+        .btn-action:disabled { opacity: 0.45; cursor: default; transform: none; }
+        .btn-action.green { background: linear-gradient(180deg, #68bd34, var(--green)); color: #fff; box-shadow: 0 3.5px 0 var(--green-dark); }
+        .btn-action.teal { background: linear-gradient(180deg, #0a9382, var(--emerald)); color: #fff; box-shadow: 0 3.5px 0 var(--emerald-dark); }
+        .btn-action.orange { background: linear-gradient(180deg, #ff9636, var(--orange)); color: #fff; box-shadow: 0 3.5px 0 var(--orange-dark); }
+        .btn-action.red { background: linear-gradient(180deg, #f03838, var(--red)); color: #fff; box-shadow: 0 3.5px 0 var(--red-dark); }
+        .btn-action.blue { background: linear-gradient(180deg, #1e7be0, var(--blue)); color: #fff; box-shadow: 0 3.5px 0 var(--blue-dark); }
+
+        .post-bar {
+            display: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            animation: popIn 0.28s ease;
+        }
+        .post-bar.visible { display: flex; }
+
+        /* BİLGİ KUTUSU MODALI */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 36, 56, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 150;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-card {
+            background: #ffffff;
+            border: 4px solid var(--emerald);
+            border-radius: 22px;
+            padding: 22px 20px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 18px 45px rgba(0, 77, 64, 0.35);
+            animation: popIn 0.3s ease;
+        }
+        .modal-card h3 { color: var(--emerald); font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+        .modal-card p { color: var(--dark); font-size: 16.5px; font-weight: 700; line-height: 1.55; margin-bottom: 18px; }
+        .modal-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            top: 54px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 160;
+            background: var(--blue);
+            border: 2.5px solid var(--yellow);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: clamp(13px, 1.5vw, 15.5px);
+            font-weight: 800;
+            box-shadow: 0 8px 22px rgba(10, 61, 143, 0.32);
+            transition: all 0.25s ease;
+            text-align: center;
+            max-width: 90vw;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #toast.ok { background: var(--green); border-color: #ffffff; }
+        #toast.err { background: var(--red); border-color: #ffedd5; }
+
+        @keyframes popIn { 0% { transform: scale(0.86); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        @media (max-width: 920px) {
+            .workspace-grid, .multi-grid-6, .multi-grid-9 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 680px) {
+            .top-hud { grid-template-columns: 1fr 1fr; row-gap: 4px; }
+            .creator-pill { grid-column: 1 / -1; grid-row: 1; }
+            .hud-left { grid-column: 1; grid-row: 2; }
+            .hud-right { grid-column: 2; grid-row: 2; }
+            .page-tab span.t-txt { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="bg-bubbles" viewBox="0 0 1200 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g opacity="0.25">
+            <circle cx="95" cy="115" r="46" fill="#ffffff"/>
+            <circle cx="1105" cy="130" r="56" fill="#ffffff"/>
+            <circle cx="155" cy="595" r="38" fill="#00796b" opacity="0.2"/>
+            <circle cx="1055" cy="580" r="48" fill="#1565c0" opacity="0.2"/>
+        </g>
+    </svg>
+    <div class="bottom-stripe"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ÜST HUD (İSİM KUTUSU TAM ORTADA) -->
+    <div class="top-hud">
+        <div class="hud-left">
+            <div class="hud-chip">🏆 Adım: <span id="hud-step">1/12</span></div>
+        </div>
+        <div class="creator-pill">
+            <span class="creator-name">Bekir DEMİREL</span>
+            <a class="creator-insta" href="https://instagram.com/matejital_mt25" target="_blank" rel="noopener noreferrer">@matejital_mt25 ✔</a>
+        </div>
+        <div class="hud-right">
+            <div class="hud-chip">⭐ Puan: <span id="hud-score">0</span></div>
+            <button class="btn-sound" id="sound-btn" title="Sesi Aç/Kapat">🔊</button>
+        </div>
+    </div>
+
+    <!-- 5 SAYFA SEKMESİ (S.130 -> S.134) -->
+    <div class="page-tabs" id="page-tabs"></div>
+
+    <!-- ANA OYUN SAHNESİ -->
+    <div id="stage-shell">
+        <div class="watermark">@matejital_mt25 • Bekir DEMİREL</div>
+
+        <div class="stage-head">
+            <div class="head-title">
+                <span id="stage-title">Etkinlik 3 • Çarpma ve Bölme İşleminin Bileşenleri</span>
+                <span class="page-pill" id="stage-page">Sayfa 130</span>
+            </div>
+            <div class="head-nav">
+                <button class="nav-mini" id="btn-prev" onclick="prevStep()">◀️ Önceki</button>
+                <button class="nav-mini" id="btn-next" onclick="nextStep()">Sonraki ▶️</button>
+            </div>
+        </div>
+        <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+
+        <div class="stage-body" id="stage-body"></div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast">Bildirim</div>
+
+    <!-- KONTROLLÜ BİLGİ KUTUSU MODALI -->
+    <div class="modal-overlay" id="info-modal">
+        <div class="modal-card">
+            <h3>💡 Bilgi Kutusu</h3>
+            <p id="info-modal-text">...</p>
+            <div class="modal-btns">
+                <button class="btn-action blue" onclick="closeInfoModal()">Kapat ✖</button>
+                <button class="btn-action green" id="info-modal-next" onclick="closeInfoModal(); nextStep();">Sonraki Adım ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // NEŞELİ SES MOTORU (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let soundOn = true;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        document.getElementById('sound-btn').addEventListener('click', () => {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').innerText = soundOn ? '🔊' : '🔇';
+        });
+
+        function playSound(type) {
+            if (!soundOn) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                if (type === 'fanfare') {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(f, now + i * 0.075);
+                        g.gain.setValueAtTime(0.22, now + i * 0.075);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.075 + 0.28);
+                        o.start(now + i * 0.075); o.stop(now + i * 0.075 + 0.29);
+                    });
+                    return;
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+
+                if (type === 'pop') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+                    gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'tick') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(840, now + 0.045);
+                    gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.055);
+                    osc.start(now); osc.stop(now + 0.06);
+                } else if (type === 'correct') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.setValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.26);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(130, now + 0.24);
+                    gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+                    osc.start(now); osc.stop(now + 0.27);
+                }
+            } catch (e) {}
+        }
+
+        function fmtInt(n) {
+            return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // ==========================================
+        // 12 ADIMLIK SAYFA SIRALI VERİTABANI (S.130 → S.134)
+        // ==========================================
+        const STEPS = [
+            { id: 'e3_t1', page: 130, title: 'Etkinlik 3 • Soru 1: Tahta-1 (Çarpma Bileşenleri)' },
+            { id: 'e3_t2', page: 130, title: 'Etkinlik 3 • Soru 2: Tahta-2 (Bölme Bileşenleri)' },
+            { id: 'o3', page: 131, title: 'Örnek 3 (a–e): Çarpmada Verilmeyen Sayılar' },
+            { id: 'o4', page: 131, title: 'Örnek 4 (a–ğ): Bölmede Verilmeyen Sayılar' },
+            { id: 'e4', page: 131, title: 'Etkinlik 4: Taksit Sayısı (Meltem Hanım vs Satıcı)' },
+            { id: 'p19', page: 132, title: 'Problem 19: Uludağ Teleferik Sefer Sayısı' },
+            { id: 'p20', page: 132, title: 'Problem 20: Ekmek Fırını Üretim Saati' },
+            { id: 'p21', page: 132, title: 'Problem 21 (a–b): İki Yazıcının Mürekkep Süresi' },
+            { id: 'p22', page: 133, title: 'Problem 22: İnci\'nin Ders Çalışma Programı' },
+            { id: 'p23', page: 133, title: 'Problem 23: "Küçük Prens" Tiyatro Süresi' },
+            { id: 'p24', page: 133, title: 'Problem 24: Can\'ın Kardeşinin Doğum Tarihi' },
+            { id: 'p25', page: 134, title: 'Problem 25 (a–ç): Bisiklet Mağazası' }
+        ];
+
+        const PAGE_TABS = [
+            { p: 130, label: 'Etk. 3' },
+            { p: 131, label: 'Örn.3-4 & Etk.4' },
+            { p: 132, label: 'Prob. 19-21' },
+            { p: 133, label: 'Prob. 22-24' },
+            { p: 134, label: 'Prob. 25' }
+        ];
+
+        // ==========================================
+        // OYUN DURUMU
+        // ==========================================
+        let currentIdx = 0;
+        let score = 0;
+        let stepSolved = Array(STEPS.length).fill(false);
+        let currentModalNote = '';
+
+        const S = {
+            // S.130
+            t1Hide: 'none', // 'none' | 'a' | 'b'
+            t2Hide: 'none', // 'none' | 'bolunen' | 'bolen'
+            // S.131 Örnek 3 & 4
+            o3Done: [false, false, false, false, false, false],
+            o3Hint: [false, false, false, false, false, false],
+            o4Done: [false, false, false, false, false, false, false, false, false],
+            o4Hint: [false, false, false, false, false, false, false, false, false],
+            // S.131 Etkinlik 4
+            tvMonths: 0, // 0..11
+            // S.132 Prob 19
+            teleTrips: 0, // 0..23
+            // S.132 Prob 20
+            breadHours: 0, // 0..121
+            // S.132 Prob 21
+            p1Days: 0, // 0..25
+            p2Days: 0, // 0..186
+            p21aDone: false, p21bDone: false,
+            // S.133 Prob 22
+            inciStage: 0, // 0..5 (18.00 -> 18.50 -> 19.05 -> 19.55 -> 20.10 -> 20.50)
+            // S.133 Prob 23
+            playAct1: false, playAct2: false,
+            // S.133 Prob 24
+            calStep: 0, // 0: 20 Mart 2024, 1: -18 gün (2 Mart 2024), 2: -4 ay (2 Kas 2023), 3: -1 yıl (2 Kas 2022)
+            // S.134 Prob 25
+            bikeIdx: 0, // 0..3
+            p25Done: [false, false, false, false]
+        };
+
+        function buildPageTabs() {
+            const bar = document.getElementById('page-tabs');
+            bar.innerHTML = '';
+            PAGE_TABS.forEach(pt => {
+                const firstIdx = STEPS.findIndex(st => st.page === pt.p);
+                const pageSteps = STEPS.map((st, idx) => ({ st, idx })).filter(x => x.st.page === pt.p);
+                const allDone = pageSteps.every(x => stepSolved[x.idx]);
+                const isAct = STEPS[currentIdx].page === pt.p;
+                const btn = document.createElement('button');
+                btn.className = `page-tab ${isAct ? 'active' : ''} ${allDone ? 'done-p' : ''}`;
+                btn.innerHTML = `S.${pt.p} <span class="t-txt">• ${pt.label}</span>${allDone ? ' ✓' : ''}`;
+                btn.onclick = () => jumpStep(firstIdx);
+                bar.appendChild(btn);
+            });
+        }
+
+        function updateHUD() {
+            const st = STEPS[currentIdx];
+            document.getElementById('hud-step').innerText = `${currentIdx + 1}/${STEPS.length}`;
+            document.getElementById('hud-score').innerText = score;
+            document.getElementById('stage-title').innerText = st.title;
+            document.getElementById('stage-page').innerText = `Sayfa ${st.page}`;
+
+            const doneCnt = stepSolved.filter(Boolean).length;
+            document.getElementById('progress-bar').style.width = `${(doneCnt / STEPS.length) * 100}%`;
+
+            document.getElementById('btn-prev').disabled = (currentIdx === 0);
+            document.getElementById('btn-next').disabled = (currentIdx === STEPS.length - 1);
+            buildPageTabs();
+        }
+
+        function jumpStep(idx) {
+            initAudio();
+            playSound('tick');
+            currentIdx = Math.max(0, Math.min(STEPS.length - 1, idx));
+            renderStep(true);
+        }
+        function prevStep() { if (currentIdx > 0) jumpStep(currentIdx - 1); }
+        function nextStep() {
+            if (currentIdx < STEPS.length - 1) jumpStep(currentIdx + 1);
+            else showFinalCelebration();
+        }
+
+        function renderStep(scrollToTop = false) {
+            updateHUD();
+            const st = STEPS[currentIdx];
+            const body = document.getElementById('stage-body');
+            const prevScroll = body.scrollTop;
+            body.innerHTML = '';
+
+            switch (st.id) {
+                case 'e3_t1': renderE3T1(body); break;
+                case 'e3_t2': renderE3T2(body); break;
+                case 'o3': renderOrnek3(body); break;
+                case 'o4': renderOrnek4(body); break;
+                case 'e4': renderEtkinlik4(body); break;
+                case 'p19': renderProb19(body); break;
+                case 'p20': renderProb20(body); break;
+                case 'p21': renderProb21(body); break;
+                case 'p22': renderProb22(body); break;
+                case 'p23': renderProb23(body); break;
+                case 'p24': renderProb24(body); break;
+                case 'p25': renderProb25(body); break;
+            }
+            body.scrollTop = scrollToTop ? 0 : prevScroll;
+        }
+
+        // ==========================================
+        // 1) SAYFA 130 • ETKİNLİK 3 SORU 1 (TAHTA - 1)
+        // ==========================================
+        function renderE3T1(body) {
+            const solved = stepSolved[currentIdx];
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        👩‍🏫 <b>Etkinlik 3 • Soru 1 (Sayfa 130):</b> Çetin öğretmenin <b>Tahta - 1</b>'e yazdığı çarpma ve bölme işlemlerini incele. Tahtadaki çarpanlardan birini gizleyip ters işlemini canlı gör!
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🟩 Tahta - 1 (Çarpma ↔ Bölme)</span>
+                            <span class="pill-stat">36 × 15 = 540</span>
+                        </div>
+                        <div class="chalkboard">
+                            <div class="chalk-eq-row">
+                                <div class="chalk-card">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">Çarpma İşlemi</div>
+                                    <span class="chalk-num-btn ${S.t1Hide === 'a' ? 'hidden-num' : 'c-blue'}" onclick="toggleT1('a')">${S.t1Hide === 'a' ? '?' : '36'}</span>
+                                    ×
+                                    <span class="chalk-num-btn ${S.t1Hide === 'b' ? 'hidden-num' : 'c-purp'}" onclick="toggleT1('b')">${S.t1Hide === 'b' ? '?' : '15'}</span>
+                                    =
+                                    <span class="chalk-num-btn c-pink">540</span>
+                                </div>
+                                <div class="chalk-card ${S.t1Hide === 'b' ? 'hl-chalk' : ''}">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">15'i Bulmak İçin</div>
+                                    <span style="color:#be185d;">540</span> ÷ <span style="color:#1d4ed8;">36</span> = <span style="color:#6d28d9;">15</span>
+                                </div>
+                                <div class="chalk-card ${S.t1Hide === 'a' ? 'hl-chalk' : ''}">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">36'yı Bulmak İçin</div>
+                                    <span style="color:#be185d;">540</span> ÷ <span style="color:#6d28d9;">15</span> = <span style="color:#1d4ed8;">36</span>
+                                </div>
+                            </div>
+                            <div style="font-size:12.5px; font-weight:800; color:#1e3a28;">
+                                👆 Tahtada <b>36</b> veya <b>15</b>'in üzerine tıkla, gizlenen çarpanı hangi bölmenin bulduğunu gör!
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <button class="btn-action teal" onclick="toggleT1('a')">❓ 36'yı Gizle</button>
+                            <button class="btn-action orange" onclick="toggleT1('b')">❓ 15'i Gizle</button>
+                            <button class="btn-action blue" onclick="toggleT1('none')">👁️ Hepsini Göster</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">Bir çarpma işleminde çarpanlardan herhangi biri verilmediğinde bu çarpanı nasıl buluruz?</div>
+                                <div class="choice-row" style="flex-direction:column;">
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Harika! Bir çarpma işleminde verilmeyen çarpanı bulmak için <b>çarpımı verilen çarpana böleriz</b> (ör. 540 ÷ 36 = 15).')"><b>Çarpımı, verilen çarpana bölerek</b> buluruz.</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">Çarpımdan verilen çarpanı çıkararak buluruz.</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">Çarpım ile verilen çarpanı çarparak buluruz.</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Harika! Bir çarpma işleminde verilmeyen çarpanı bulmak için <b>çarpımı verilen çarpana böleriz</b>!');
+        }
+        function toggleT1(w) { initAudio(); playSound('pop'); S.t1Hide = (S.t1Hide === w ? 'none' : w); renderStep(); }
+
+        // ==========================================
+        // 2) SAYFA 130 • ETKİNLİK 3 SORU 2 (TAHTA - 2)
+        // ==========================================
+        function renderE3T2(body) {
+            const solved = stepSolved[currentIdx];
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        👩‍🏫 <b>Etkinlik 3 • Soru 2 (Sayfa 130):</b> Çetin öğretmenin <b>Tahta - 2</b>'ye yazdığı bölme ve çarpma işlemlerini incele. Bölüneni (<b>600</b>) veya böleni (<b>25</b>) gizleyip nasıl bulunduğunu gör!
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🟩 Tahta - 2 (Bölünen &amp; Bölen)</span>
+                            <span class="pill-stat">600 ÷ 25 = 24</span>
+                        </div>
+                        <div class="chalkboard">
+                            <div class="chalk-eq-row">
+                                <div class="chalk-card">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">Bölme İşlemi</div>
+                                    <span class="chalk-num-btn ${S.t2Hide === 'bolunen' ? 'hidden-num' : 'c-pink'}" onclick="toggleT2('bolunen')">${S.t2Hide === 'bolunen' ? '?' : '600'}</span>
+                                    ÷
+                                    <span class="chalk-num-btn ${S.t2Hide === 'bolen' ? 'hidden-num' : 'c-purp'}" onclick="toggleT2('bolen')">${S.t2Hide === 'bolen' ? '?' : '25'}</span>
+                                    =
+                                    <span class="chalk-num-btn c-blue">24</span>
+                                </div>
+                                <div class="chalk-card ${S.t2Hide === 'bolen' ? 'hl-chalk' : ''}">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">Bölen (25) İçin</div>
+                                    <span style="color:#be185d;">600</span> ÷ <span style="color:#1d4ed8;">24</span> = <span style="color:#6d28d9;">25</span>
+                                </div>
+                                <div class="chalk-card ${S.t2Hide === 'bolunen' ? 'hl-chalk' : ''}">
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">Bölünen (600) İçin</div>
+                                    <span style="color:#6d28d9;">25</span> × <span style="color:#1d4ed8;">24</span> = <span style="color:#be185d;">600</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <button class="btn-action red" onclick="toggleT2('bolunen')">❓ Bölüneni (600) Gizle</button>
+                            <button class="btn-action orange" onclick="toggleT2('bolen')">❓ Böleni (25) Gizle</button>
+                            <button class="btn-action blue" onclick="toggleT2('none')">👁️ Hepsini Göster</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">Kalansız bir bölme işleminde <b>bölünen</b> veya <b>bölen</b> verilmediğinde hangisi doğrudur?</div>
+                                <div class="choice-row" style="flex-direction:column;">
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Mükemmel! <b>Bölünen = Bölen × Bölüm</b> (kalan varsa + Kalan), <b>Bölen = Bölünen ÷ Bölüm</b> olarak bulunur!')"><b>Bölünen = Bölen × Bölüm</b>; <b>Bölen = Bölünen ÷ Bölüm</b> olarak bulunur.</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">Her ikisini bulmak için de sadece çarpma işlemi yapılır.</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">Bölüneni bulmak için bölümü bölene böleriz.</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Mükemmel! <b>Bölünen = Bölen × Bölüm</b>, <b>Bölen = Bölünen ÷ Bölüm</b> olarak bulunur!');
+        }
+        function toggleT2(w) { initAudio(); playSound('pop'); S.t2Hide = (S.t2Hide === w ? 'none' : w); renderStep(); }
+
+        // ==========================================
+        // 3) SAYFA 131 • ÖRNEK 3 (a–e, 6 SORU)
+        // ==========================================
+        const O3_DATA = [
+            { k: 'a', left: '75 × ', right: ' = 7500', ans: 100, opts: [10, 100, 1000], hint: '7500 ÷ 75 = 100' },
+            { k: 'b', left: '', right: ' × 2 = 2000', ans: 1000, opts: [100, 500, 1000], hint: '2000 ÷ 2 = 1000' },
+            { k: 'c', left: '150 × ', right: ' = 1500', ans: 10, opts: [10, 100, 15], hint: '1500 ÷ 150 = 10' },
+            { k: 'ç', left: '', right: ' × 12 = 2700', ans: 225, opts: [215, 225, 250], hint: '2700 ÷ 12 = 225' },
+            { k: 'd', left: '14 × ', right: ' = 784', ans: 56, opts: [46, 54, 56], hint: '784 ÷ 14 = 56' },
+            { k: 'e', left: '', right: ' × 36 = 1296', ans: 36, opts: [34, 36, 38], hint: '1296 ÷ 36 = 36' }
+        ];
+
+        function renderOrnek3(body) {
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        ✖️ <b>Örnek 3 (Sayfa 131):</b> Aşağıdaki çarpma işlemlerinde verilmeyen sayıları bulunuz. İstersen her karttaki <b>🔍 Ters İşlem</b> butonuna basıp bölmeyi görebilirsin!
+                    </div>
+                </div>
+                <div class="multi-grid-6">
+                    ${O3_DATA.map((d, i) => `
+                        <div class="mini-q-card ${S.o3Done[i] ? 'solved' : ''}">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-weight:900; color:var(--blue-dark);">${d.k})</span>
+                                <button class="btn-action" style="padding:2px 8px; font-size:11px;" onclick="toggleO3Hint(${i})">🔍 Ters İşlem</button>
+                            </div>
+                            <div class="mini-eq">${d.left}<span class="blank">${S.o3Done[i] ? d.ans : '....'}</span>${d.right}</div>
+                            ${S.o3Hint[i] ? `<div class="hint-strip">💡 ${d.hint.split('=')[0]}= ?</div>` : ''}
+                            <div class="choice-row">
+                                ${d.opts.map(v => `<button class="choice-btn ${S.o3Done[i] && v === d.ans ? 'correct' : ''}" style="padding:5px; font-size:14px;" onclick="checkO3(${i}, ${v}, this)">${v}</button>`).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="post-bar ${stepSolved[currentIdx] ? 'visible' : ''}" id="post-bar"></div>
+            `;
+            if (stepSolved[currentIdx]) showPostBar('Harika! Örnek 3\'ün tüm 6 sorusunu (<b>100, 1000, 10, 225, 56, 36</b>) eksiksiz buldun!');
+        }
+        function toggleO3Hint(i) { initAudio(); playSound('tick'); S.o3Hint[i] = !S.o3Hint[i]; renderStep(); }
+        function checkO3(i, val, btn) {
+            initAudio(); if (S.o3Done[i]) return;
+            if (val === O3_DATA[i].ans) {
+                S.o3Done[i] = true; score += 10;
+                if (S.o3Done.every(Boolean)) completeStep('Harika! Örnek 3\'ün tüm 6 sorusunu (<b>100, 1000, 10, 225, 56, 36</b>) eksiksiz buldun!');
+                else { playSound('correct'); launchConfetti('mini'); }
+                renderStep();
+            } else {
+                playSound('wrong'); btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 380);
+                showToast('✖ Çarpımı verilen çarpana bölerek tekrar dene!', 'err');
+            }
+        }
+
+        // ==========================================
+        // 4) SAYFA 131 • ÖRNEK 4 (a–ğ, 9 SORU)
+        // ==========================================
+        const O4_DATA = [
+            { k: 'a', left: '4000 ÷ ', right: ' = 40', ans: 100, opts: [10, 100, 1000], hint: 'Bölen = 4000 ÷ 40' },
+            { k: 'b', left: '500 ÷ ', right: ' = 50', ans: 10, opts: [10, 100, 25], hint: 'Bölen = 500 ÷ 50' },
+            { k: 'c', left: '', right: ' ÷ 1000 = 6', ans: 6000, opts: [600, 6000, 60000], hint: 'Bölünen = 1000 × 6' },
+            { k: 'ç', left: '', right: ' ÷ 20 = 70', ans: 1400, opts: [140, 1400, 900], hint: 'Bölünen = 20 × 70' },
+            { k: 'd', left: '859 ÷ ', right: ' = 1', ans: 859, opts: [1, 859, 0], hint: 'Bir sayı kendisine bölününce 1 olur!' },
+            { k: 'e', left: '1250 ÷ ', right: ' = 10', ans: 125, opts: [125, 1250, 25], hint: 'Bölen = 1250 ÷ 10' },
+            { k: 'f', left: '', right: ' ÷ 90 = 90', ans: 8100, opts: [1, 810, 8100], hint: 'Bölünen = 90 × 90' },
+            { k: 'g', left: '', right: ' ÷ 750 = 1', ans: 750, opts: [1, 750, 7500], hint: 'Bölünen = 750 × 1' },
+            { k: 'ğ', left: '2970 ÷ ', right: ' = 90', ans: 33, opts: [23, 33, 43], hint: 'Bölen = 2970 ÷ 90 (297 ÷ 9)' }
+        ];
+
+        function renderOrnek4(body) {
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        ➗ <b>Örnek 4 (Sayfa 131):</b> Aşağıdaki bölme işlemlerinde verilmeyen sayıları bulunuz. <b>Bölünen</b> eksikse çarp, <b>bölen</b> eksikse böl!
+                    </div>
+                </div>
+                <div class="multi-grid-9">
+                    ${O4_DATA.map((d, i) => `
+                        <div class="mini-q-card ${S.o4Done[i] ? 'solved' : ''}">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-weight:900; color:var(--blue-dark);">${d.k})</span>
+                                <button class="btn-action" style="padding:2px 8px; font-size:11px;" onclick="toggleO4Hint(${i})">🔍 İpucu</button>
+                            </div>
+                            <div class="mini-eq">${d.left}<span class="blank">${S.o4Done[i] ? d.ans : '....'}</span>${d.right}</div>
+                            ${S.o4Hint[i] ? `<div class="hint-strip">💡 ${d.hint}</div>` : ''}
+                            <div class="choice-row">
+                                ${d.opts.map(v => `<button class="choice-btn ${S.o4Done[i] && v === d.ans ? 'correct' : ''}" style="padding:5px; font-size:13.5px;" onclick="checkO4(${i}, ${v}, this)">${v}</button>`).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="post-bar ${stepSolved[currentIdx] ? 'visible' : ''}" id="post-bar"></div>
+            `;
+            if (stepSolved[currentIdx]) showPostBar('Süper! Örnek 4\'teki 9 sorunun tamamını (<b>100, 10, 6000, 1400, 859, 125, 8100, 750, 33</b>) doğru buldun!');
+        }
+        function toggleO4Hint(i) { initAudio(); playSound('tick'); S.o4Hint[i] = !S.o4Hint[i]; renderStep(); }
+        function checkO4(i, val, btn) {
+            initAudio(); if (S.o4Done[i]) return;
+            if (val === O4_DATA[i].ans) {
+                S.o4Done[i] = true; score += 10;
+                if (S.o4Done.every(Boolean)) completeStep('Süper! Örnek 4\'teki 9 sorunun tamamını eksiksiz çözdün!');
+                else { playSound('correct'); launchConfetti('mini'); }
+                renderStep();
+            } else {
+                playSound('wrong'); btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 380);
+                showToast('✖ Bölünen mi yoksa bölen mi eksik? İpucu butonuna bakabilirsin!', 'err');
+            }
+        }
+
+        // ==========================================
+        // 5) SAYFA 131 • ETKİNLİK 4 (TAKSİT SAYISI - TV)
+        // ==========================================
+        function renderEtkinlik4(body) {
+            const solved = stepSolved[currentIdx];
+            const paid = S.tvMonths <= 10 ? S.tvMonths * 900 : 9875;
+            const rem = Math.max(0, 9875 - paid);
+            const pct = (paid / 9875) * 100;
+
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        📺 <b>Etkinlik 4: Taksit Sayısı (Sayfa 131):</b> Meltem Hanım <b>9875 TL</b>'ye televizyon almış ve ayda en fazla <b>900 TL</b> ödeyebileceğini belirtmiştir. <code>9875 ÷ 900 → Bölüm: 10, Kalan: 875 TL</code>. Meltem Hanım <b>10 ay</b>, satıcı ise <b>11 ay</b> taksit ödeyeceğini iddia etmiştir.
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">📺 TV Taksit Ödeme Simülatörü</span>
+                            <span class="pill-stat">Ödenen Ay: ${S.tvMonths} / 11</span>
+                        </div>
+                        <svg viewBox="0 0 300 135" style="width:100%; max-width:295px; height:auto;">
+                            <rect x="40" y="10" width="220" height="100" rx="10" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+                            <rect x="50" y="20" width="200" height="80" rx="5" fill="${rem === 0 ? '#dcfce7' : '#e0f2fe'}"/>
+                            <text x="150" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">TV Fiyatı: 9 875 TL</text>
+                            <text x="150" y="70" text-anchor="middle" font-size="14" font-weight="900" fill="#00796b">Ödenen: ${fmtInt(paid)} TL (${S.tvMonths}. Ay)</text>
+                            <text x="150" y="90" text-anchor="middle" font-size="13.5" font-weight="900" fill="${rem === 0 ? '#15803d' : '#dc2626'}">${rem === 0 ? '✅ BORÇ BİTTİ!' : `Kalan Borç: ${fmtInt(rem)} TL`}</text>
+                            <rect x="130" y="110" width="40" height="10" fill="#334155"/>
+                            <rect x="105" y="120" width="90" height="8" rx="4" fill="#1e293b"/>
+                        </svg>
+                        <div class="meter-wrap"><div class="meter-fill" style="width:${pct}%; background:linear-gradient(90deg, var(--orange), var(--green));"></div></div>
+                        <div class="controls-row">
+                            <button class="btn-action teal" onclick="payTv(1)" ${S.tvMonths >= 11 ? 'disabled' : ''}>💳 +1 Ay Öde (${S.tvMonths === 10 ? 'Kalan 875 TL' : '900 TL'})</button>
+                            <button class="btn-action orange" onclick="payTv(10)" ${S.tvMonths >= 10 ? 'disabled' : ''}>⚡ 10 Ay Öde (9000 TL)</button>
+                            <button class="btn-action blue" onclick="resetTv()">↺ Sıfırla</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">Kimin haklı olduğunu nedenleriyle seçiniz:</div>
+                                <div class="choice-row" style="flex-direction:column;">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">Meltem Hanım haklıdır; bölüm 10 çıktığı için 10 ay yeterlidir.</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Doğru! 10 ayda 9000 TL ödenir, <b>875 TL borç kalır</b>. Kalan 875 TL için 11. ay taksit ödenmelidir; bu yüzden <b>satıcı haklıdır (11 ay)</b>!')"><b>Satıcı haklıdır (11 ay)!</b> 10 ay sonunda kalan <b>875 TL</b> borç için 1 ay daha ödeme yapılmalıdır.</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Doğru! 10 ayda 9000 TL ödenir ama <b>875 TL borç kalır</b>. Kalan tutar için 11. ay gerekir → <b>Satıcı haklıdır!</b>');
+        }
+        function payTv(n) {
+            initAudio(); playSound('pop'); launchConfetti('mini');
+            if (n === 10) S.tvMonths = 10;
+            else S.tvMonths = Math.min(11, S.tvMonths + 1);
+            if (S.tvMonths === 10) showToast('⚠️ 10 ay geçti ama hâlâ 875 TL borç kaldı! 11. ay gerekiyor!', '');
+            renderStep();
+        }
+        function resetTv() { initAudio(); playSound('tick'); S.tvMonths = 0; renderStep(); }
+
+        // ==========================================
+        // 6) SAYFA 132 • PROBLEM 19 (ULUDAĞ TELEFERİK)
+        // ==========================================
+        function renderProb19(body) {
+            const solved = stepSolved[currentIdx];
+            const carried = Math.min(250, S.teleTrips * 11);
+            const waiting = 250 - carried;
+            const posX = 40 + (S.teleTrips / 23) * 210;
+            const posY = 110 - (S.teleTrips / 23) * 70;
+
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🚡 <b>Problem 19 (Sayfa 132):</b> <b>250 öğrenciden</b> oluşan bir grup, teleferikle Uludağ'a çıkmak istiyor. Her seferde en fazla <b>11 kişi</b> taşıyabilen teleferiğin bütün öğrencileri dağa çıkarabilmesi için <b>en az kaç kez sefer</b> yapması gerekir?
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🏔️ Uludağ Teleferik Hattı</span>
+                            <span class="pill-stat">Sefer: ${S.teleTrips} • Dağda: ${carried}/250</span>
+                        </div>
+                        <svg viewBox="0 0 310 140" style="width:100%; max-width:305px; height:auto;">
+                            <!-- Dağ silüeti -->
+                            <polygon points="10,135 120,40 220,135" fill="#cbd5e1"/>
+                            <polygon points="110,135 235,18 305,135" fill="#94a3b8"/>
+                            <polygon points="210,41 235,18 260,41 247,36 235,43 223,36" fill="#ffffff"/>
+                            <!-- Halat -->
+                            <line x1="25" y1="115" x2="275" y2="30" stroke="#1e293b" stroke-width="3"/>
+                            <!-- Teleferik Kabini -->
+                            <g transform="translate(${posX - 18}, ${posY - 6})">
+                                <line x1="18" y1="-8" x2="18" y2="4" stroke="#1e293b" stroke-width="2.5"/>
+                                <rect x="0" y="4" width="36" height="24" rx="5" fill="#e02424" stroke="#7f1d1d" stroke-width="2"/>
+                                <rect x="5" y="8" width="26" height="10" rx="2" fill="#bae6fd"/>
+                                <text x="18" y="25" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">11 KİŞİ</text>
+                            </g>
+                            <text x="155" y="132" text-anchor="middle" font-size="12" font-weight="900" fill="${waiting === 0 ? '#15803d' : '#b91c1c'}">
+                                ${waiting === 0 ? '✅ 250 Öğrencinin Tamamı Zirvede!' : `Aşağıda Bekleyen: ${waiting} Öğrenci`}
+                            </text>
+                        </svg>
+                        <div class="controls-row">
+                            <button class="btn-action teal" onclick="runTele(1)" ${waiting === 0 ? 'disabled' : ''}>🚡 +1 Sefer (11 Kişi)</button>
+                            <button class="btn-action orange" onclick="runTele(22)" ${S.teleTrips >= 22 ? 'disabled' : ''}>⚡ 22 Sefer Yap (242 Kişi)</button>
+                            <button class="btn-action blue" onclick="resetTele()">↺ Sıfırla</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">250 ÷ 11 işleminde <b>22 tam sefer</b> yapılır ama <b>8 öğrenci</b> aşağıda kalır. Bütün öğrencilerin çıkması için en az kaç sefer gerekir?</div>
+                                <div class="choice-row">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">22 sefer</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Harika! 22 × 11 = 242 öğrenci çıkar, kalan <b>8 öğrenci</b> için 1 sefer daha gerekir: <b>22 + 1 = 23 sefer</b>!')"><b>23 sefer</b> (22 + 1)</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">24 sefer</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Harika! 250 ÷ 11 = 22 (Kalan 8). Kalan 8 öğrenci de dağa çıkacağı için en az <b>23 sefer</b> gerekir!');
+        }
+        function runTele(n) {
+            initAudio(); playSound('pop'); launchConfetti('mini');
+            if (n === 22) S.teleTrips = 22;
+            else S.teleTrips = Math.min(23, S.teleTrips + 1);
+            if (S.teleTrips === 22) showToast('⚠️ 22 seferde 242 öğrenci çıktı, 8 öğrenci aşağıda kaldı!', '');
+            renderStep();
+        }
+        function resetTele() { initAudio(); playSound('tick'); S.teleTrips = 0; renderStep(); }
+
+        // ==========================================
+        // 7) SAYFA 132 • PROBLEM 20 (EKMEK FIRINI)
+        // ==========================================
+        function renderProb20(body) {
+            const solved = stepSolved[currentIdx];
+            const baked = Math.min(9640, S.breadHours * 80);
+            const pct = (baked / 9640) * 100;
+
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🍞 <b>Problem 20 (Sayfa 132):</b> Bir ekmek fırını bir saatte <b>80 ekmek</b> üretmektedir. Buna göre bu ekmek fırını <b>kaçıncı saatte 9640 ekmeği</b> üretmiş olur?
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🔥 Ekmek Fırını Üretim Bandı</span>
+                            <span class="pill-stat">Saat: ${S.breadHours} • Ekmek: ${fmtInt(baked)}</span>
+                        </div>
+                        <div style="font-size:42px; text-align:center;">🥖 🍞 🥐</div>
+                        <div style="font-size:15px; font-weight:900; color:#78350f; background:#fffbeb; border:2px solid #f59e0b; border-radius:10px; padding:8px 14px; text-align:center;">
+                            ${S.breadHours === 120 ? '120 saat sonunda <b>9 600 ekmek</b> üretildi! Kalan <b>40 ekmek</b> için 121. saate girilir!' : (S.breadHours >= 121 ? '✅ <b>121. saatte</b> 9 640 ekmeğe ulaşıldı!' : 'Saat başı 80 ekmek üretiliyor...')}
+                        </div>
+                        <div class="meter-wrap"><div class="meter-fill" style="width:${pct}%; background:linear-gradient(90deg, #d97706, #58a728);"></div></div>
+                        <div class="controls-row">
+                            <button class="btn-action orange" onclick="bakeHours(120)" ${S.breadHours >= 120 ? 'disabled' : ''}>⚡ 120 Saat Çalıştır (9 600 Ekmek)</button>
+                            <button class="btn-action green" onclick="bakeHours(1)" ${S.breadHours >= 121 ? 'disabled' : ''}>🍞 +1 Saat Daha (121. Saat)</button>
+                            <button class="btn-action blue" onclick="resetBread()">↺ Sıfırla</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">9640 ÷ 80 işleminde bölüm <b>120</b>, kalan <b>40 ekmek</b>tir. Fırın 9640 ekmeği kaçıncı saatte üretmiş olur?</div>
+                                <div class="choice-row">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">120. saatte</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Mükemmel! 120 saatte 9600 ekmek üretilir, kalan <b>40 ekmek 121. saatte</b> (yarım saatte) üretilir!')"><b>121. saatte</b></button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">122. saatte</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Mükemmel! 120 × 80 = 9600 ekmek; kalan 40 ekmek <b>121. saatte</b> üretilir!');
+        }
+        function bakeHours(n) {
+            initAudio(); playSound('pop'); launchConfetti('mini');
+            if (n === 120) S.breadHours = 120;
+            else S.breadHours = Math.min(121, S.breadHours + 1);
+            renderStep();
+        }
+        function resetBread() { initAudio(); playSound('tick'); S.breadHours = 0; renderStep(); }
+
+        // ==========================================
+        // 8) SAYFA 132 • PROBLEM 21 (a & b: İKİ YAZICI)
+        // ==========================================
+        function renderProb21(body) {
+            const p1Rem = Math.max(0, 1000 - S.p1Days * 40);
+            const p2Rem = Math.max(0, 5000 - S.p2Days * 27);
+
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🖨️ <b>Problem 21 (Sayfa 132):</b> Mürekkepleri tam doluyken <b>1. Yazıcı 1000 baskı</b>, <b>2. Yazıcı 5000 baskı</b> yapabilmektedir. Yazıcıları çalıştırıp mürekkeplerinin kaç gün sonra tamamen biteceğini bulunuz.
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <!-- 1. YAZICI (a) -->
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🖨️ 1. Yazıcı (1000 Baskı • 40/gün)</span>
+                            <span class="pill-stat">Gün: ${S.p1Days} • Kalan: ${p1Rem}</span>
+                        </div>
+                        <div class="meter-wrap"><div class="meter-fill" style="width:${(p1Rem/1000)*100}%; background:var(--blue);"></div></div>
+                        <div class="controls-row">
+                            <button class="btn-action teal" onclick="runPrinter(1, 25)" ${p1Rem === 0 ? 'disabled' : ''}>🖨️ 25 Gün Yazdır</button>
+                            <button class="btn-action blue" onclick="resetPrinter(1)">↺ Doldur</button>
+                        </div>
+                        <div class="sub-step ${S.p21aDone ? 'solved' : ''}" style="width:100%;">
+                            <div class="sub-q"><b>a)</b> Günlük 40 baskı yapılırsa 1. yazıcının mürekkebi kaç gün sonra tamamen biter?</div>
+                            <div class="choice-row">
+                                <button class="choice-btn" onclick="checkP21('a', false, this)">20 gün</button>
+                                <button class="choice-btn ${S.p21aDone ? 'correct' : ''}" onclick="checkP21('a', true, this)"><b>25 gün</b> (1000 ÷ 40)</button>
+                                <button class="choice-btn" onclick="checkP21('a', false, this)">26 gün</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. YAZICI (b) -->
+                    <div class="right-box">
+                        <div class="box-header">
+                            <span class="pill-title" style="background:var(--blue);">🖨️ 2. Yazıcı (5000 Baskı • 27/gün)</span>
+                            <span class="pill-stat">Gün: ${S.p2Days} • Kalan: ${p2Rem}</span>
+                        </div>
+                        <div class="meter-wrap"><div class="meter-fill" style="width:${(p2Rem/5000)*100}%; background:var(--orange);"></div></div>
+                        <div class="controls-row">
+                            <button class="btn-action orange" onclick="runPrinter(2, 185)" ${S.p2Days >= 185 ? 'disabled' : ''}>⚡ 185 Gün Yazdır (4995)</button>
+                            <button class="btn-action green" onclick="runPrinter(2, 1)" ${p2Rem === 0 ? 'disabled' : ''}>🖨️ +1 Gün (Kalan 5)</button>
+                            <button class="btn-action blue" onclick="resetPrinter(2)">↺ Doldur</button>
+                        </div>
+                        <div class="sub-step ${S.p21bDone ? 'solved' : ''}" style="width:100%;">
+                            <div class="sub-q"><b>b)</b> Günlük 27 baskı yapılırsa 2. yazıcının mürekkebi kaç günde <b>tamamen</b> biter? <i>(5000 ÷ 27 = 185, kalan 5!)</i></div>
+                            <div class="choice-row">
+                                <button class="choice-btn" onclick="checkP21('b', false, this)">185 gün</button>
+                                <button class="choice-btn ${S.p21bDone ? 'correct' : ''}" onclick="checkP21('b', true, this)"><b>186 gün</b> (185 + 1)</button>
+                                <button class="choice-btn" onclick="checkP21('b', false, this)">187 gün</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="post-bar ${stepSolved[currentIdx] ? 'visible' : ''}" id="post-bar"></div>
+            `;
+            if (stepSolved[currentIdx]) showPostBar('Harika! a) 1000 ÷ 40 = <b>25 gün</b> (tam biter). b) 5000 ÷ 27 = 185 (kalan 5 baskı) → tamamen bitmesi için <b>186 gün</b> gerekir!');
+        }
+        function runPrinter(which, n) {
+            initAudio(); playSound('pop'); launchConfetti('mini');
+            if (which === 1) S.p1Days = 25;
+            else if (n === 185) S.p2Days = 185;
+            else S.p2Days = Math.min(186, S.p2Days + 1);
+            renderStep();
+        }
+        function resetPrinter(which) { initAudio(); playSound('tick'); if (which === 1) S.p1Days = 0; else S.p2Days = 0; renderStep(); }
+        function checkP21(part, ok, btn) {
+            initAudio();
+            if ((part === 'a' && S.p21aDone) || (part === 'b' && S.p21bDone)) return;
+            if (ok) {
+                score += 25;
+                if (part === 'a') { S.p21aDone = true; S.p1Days = 25; }
+                else { S.p21bDone = true; S.p2Days = 186; }
+                if (S.p21aDone && S.p21bDone) completeStep('Harika! 1. yazıcı <b>25 günde</b>, 2. yazıcı kalan 5 baskı yüzünden <b>186 günde</b> tamamen biter!');
+                else { playSound('correct'); launchConfetti('mini'); }
+                renderStep();
+            } else {
+                playSound('wrong'); btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 380);
+                showToast(part === 'a' ? '✖ 1000 ÷ 40 işlemini yapalım!' : '✖ 185 günde 4995 baskı yapılır, kalan 5 baskı 186. günde biter!', 'err');
+            }
+        }
+
+        // ==========================================
+        // 9) SAYFA 133 • PROBLEM 22 (İNCİ'NİN DERS PROGRAMI)
+        // ==========================================
+        const INCI_TIMELINE = [
+            { time: '18:00', desc: 'Başlangıç Saati (18.00)' },
+            { time: '18:50', desc: '📘 Türkçe (50 dk) bitti → 18.50' },
+            { time: '19:05', desc: '☕ 1. Mola (15 dk) bitti → 19.05' },
+            { time: '19:55', desc: '📐 Matematik (50 dk) bitti → 19.55' },
+            { time: '20:10', desc: '☕ 2. Mola (15 dk) bitti → 20.10' },
+            { time: '20:50', desc: '🔬 Fen Bilimleri (40 dk) bitti → 20.50 ✅' }
+        ];
+
+        function renderProb22(body) {
+            const solved = stepSolved[currentIdx];
+            const cur = INCI_TIMELINE[S.inciStage];
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        ⏰ <b>Problem 22 (Sayfa 133):</b> Saat <b>18.00</b>'de ders çalışmaya başlayan İnci'nin programı tabloda verilmiştir. Her bir ders arasında <b>on beşer dakika mola</b> veren İnci, ders çalışmayı <b>saat kaçta</b> bitirmiştir?
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <table class="book-table">
+                            <tr><th>Dersin Adı</th><th>Türkçe</th><th>Matematik</th><th>Fen Bilimleri</th></tr>
+                            <tr><td><b>Süre</b></td><td class="${S.inciStage >= 1 ? 'done-td' : ''}">50 dk</td><td class="${S.inciStage >= 3 ? 'done-td' : ''}">50 dk</td><td class="${S.inciStage >= 5 ? 'done-td' : ''}">40 dk</td></tr>
+                        </table>
+                        <div class="digital-clock">${cur.time}</div>
+                        <div style="font-size:13.5px; font-weight:900; color:var(--emerald-dark); text-align:center;">${cur.desc}</div>
+                        <div class="controls-row">
+                            <button class="btn-action teal" onclick="stepInci()" ${S.inciStage >= 5 ? 'disabled' : ''}>⏩ Sıradaki Ders / Molayı İlerlet (${S.inciStage}/5)</button>
+                            <button class="btn-action blue" onclick="resetInci()">↺ 18:00</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">3 ders arasında <b>2 mola</b> (2×15 = 30 dk) olduğuna göre toplam süre <b>170 dk (2 sa 50 dk)</b>'dır. İnci ders çalışmayı saat kaçta bitirmiştir?</div>
+                                <div class="choice-row">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">20.20</button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">20.35</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Harika! 50 + 15 + 50 + 15 + 40 = <b>170 dakika = 2 saat 50 dakika</b>. 18.00 + 2 sa 50 dk = <b>20.50</b>!')"><b>20.50</b></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Harika! 50 + 15 + 50 + 15 + 40 = <b>170 dk = 2 sa 50 dk</b> → Bitiş saati <b>20.50</b>!');
+        }
+        function stepInci() { initAudio(); playSound('pop'); launchConfetti('mini'); if (S.inciStage < 5) S.inciStage++; renderStep(); }
+        function resetInci() { initAudio(); playSound('tick'); S.inciStage = 0; renderStep(); }
+
+        // ==========================================
+        // 10) SAYFA 133 • PROBLEM 23 (KÜÇÜK PRENS TİYATRO)
+        // ==========================================
+        function renderProb23(body) {
+            const solved = stepSolved[currentIdx];
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🎭 <b>Problem 23 (Sayfa 133):</b> Eda ve Ece tiyatroda <b>"Küçük Prens"</b> oyununu izlemiştir. İlk bölüm <b>12.35</b>'te başlayıp <b>13.28</b>'de, ikinci bölüm <b>13.40</b>'ta başlayıp <b>14.30</b>'da bitmiştir. Tiyatro oyununun süresi <b>toplam kaç dakikadır</b>?
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🎭 Küçük Prens Sahnesi</span>
+                            <span class="pill-stat">2 Bölüm (Perde Arası Hariç)</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+                            <button class="btn-action ${S.playAct1 ? 'green' : 'teal'}" style="flex-direction:column; padding:12px 8px; white-space:normal;" onclick="watchAct(1)">
+                                <span style="font-size:24px;">🎬</span>
+                                <span>1. Bölüm: 12.35 → 13.28</span>
+                                <span>${S.playAct1 ? '✅ 53 Dakika' : '👆 Süreyi Ölç'}</span>
+                            </button>
+                            <button class="btn-action ${S.playAct2 ? 'green' : 'orange'}" style="flex-direction:column; padding:12px 8px; white-space:normal;" onclick="watchAct(2)">
+                                <span style="font-size:24px;">🌟</span>
+                                <span>2. Bölüm: 13.40 → 14.30</span>
+                                <span>${S.playAct2 ? '✅ 50 Dakika' : '👆 Süreyi Ölç'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">1. bölüm (<b>53 dk</b>) ve 2. bölüm (<b>50 dk</b>) birlikte tiyatro oyununun süresi toplam kaç dakikadır?</div>
+                                <div class="choice-row">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">93 dakika</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Süper! 1. Bölüm: 13.28 − 12.35 = <b>53 dk</b>, 2. Bölüm: 14.30 − 13.40 = <b>50 dk</b>. Toplam: 53 + 50 = <b>103 dakika</b>!')"><b>103 dakika</b></button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">115 dakika</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Süper! 1. Bölüm <b>53 dk</b> + 2. Bölüm <b>50 dk</b> = Toplam <b>103 dakika</b>!');
+        }
+        function watchAct(n) { initAudio(); playSound('pop'); launchConfetti('mini'); if (n === 1) S.playAct1 = true; else S.playAct2 = true; renderStep(); }
+
+        // ==========================================
+        // 11) SAYFA 133 • PROBLEM 24 (DOĞUM TARİHİ)
+        // ==========================================
+        const CAL_STEPS = [
+            { date: '20 Mart 2024', sub: 'Kontrol Tarihi (20.03.2024)' },
+            { date: '2 Mart 2024', sub: '⬅️ 18 gün geri gidildi (20 − 18 = 2)' },
+            { date: '2 Kasım 2023', sub: '⬅️ 4 ay geri gidildi (Mart → Şub → Oca → Ara → Kas)' },
+            { date: '2 Kasım 2022', sub: '⬅️ 1 yıl geri gidildi → Doğum Tarihi Bulundu! 🎂' }
+        ];
+
+        function renderProb24(body) {
+            const solved = stepSolved[currentIdx];
+            const cur = CAL_STEPS[S.calStep];
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🎂 <b>Problem 24 (Sayfa 133):</b> Can, kardeşini <b>20 Mart 2024</b> günü sağlık kontrolüne götürmüştür. Bilgi formunda yaşının <b>1 yaş 4 ay 18 gün</b> yazdığını görmüştür. Can'ın kardeşinin <b>doğum tarihini</b> gün, ay ve yıl olarak hesaplayınız.
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">📅 Zaman Makinesi Takvimi</span>
+                            <span class="pill-stat">Adım: ${S.calStep}/3</span>
+                        </div>
+                        <div style="background:#fff; border:3px solid var(--red); border-radius:14px; width:230px; overflow:hidden; text-align:center; box-shadow:0 5px 12px rgba(0,0,0,0.1);">
+                            <div style="background:var(--red); color:#fff; font-weight:900; padding:6px; font-size:14px;">DOĞUM TARİHİ HESABI</div>
+                            <div style="padding:14px 8px; font-size:21px; font-weight:900; color:var(--dark);">${cur.date}</div>
+                        </div>
+                        <div style="font-size:13px; font-weight:800; color:var(--emerald-dark); text-align:center;">${cur.sub}</div>
+                        <div class="controls-row">
+                            <button class="btn-action orange" onclick="stepCal()" ${S.calStep >= 3 ? 'disabled' : ''}>
+                                ${S.calStep === 0 ? '⬅️ 18 Gün Geri Git' : (S.calStep === 1 ? '⬅️ 4 Ay Geri Git' : (S.calStep === 2 ? '⬅️ 1 Yıl Geri Git' : '✅ 2 Kasım 2022'))}
+                            </button>
+                            <button class="btn-action blue" onclick="resetCal()">↺ Başa Al</button>
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${solved ? 'solved' : ''}">
+                                <div class="sub-q">Can'ın kardeşinin doğum tarihi aşağıdakilerden hangisidir?</div>
+                                <div class="choice-row">
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">2 Aralık 2022</button>
+                                    <button class="choice-btn ${solved ? 'correct' : ''}" onclick="checkSimple(true, this, 'Harika! 20.03.2024 tarihinden 18 gün, 4 ay ve 1 yıl geri gidince doğum tarihi <b>2 Kasım 2022</b> (02.11.2022) olur!')"><b>2 Kasım 2022</b></button>
+                                    <button class="choice-btn" onclick="checkSimple(false, this)">2 Kasım 2023</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${solved ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (solved) showPostBar('Harika! 20 Mart 2024\'ten 1 yıl 4 ay 18 gün geri gittiğimizde <b>2 Kasım 2022</b> tarihine ulaşırız!');
+        }
+        function stepCal() { initAudio(); playSound('pop'); launchConfetti('mini'); if (S.calStep < 3) S.calStep++; renderStep(); }
+        function resetCal() { initAudio(); playSound('tick'); S.calStep = 0; renderStep(); }
+
+        // ==========================================
+        // 12) SAYFA 134 • PROBLEM 25 (BİSİKLET MAĞAZASI - DİNAMİK)
+        // ==========================================
+        const BIKES = [
+            { name: 'Turuncu Bisiklet', col: '#f59e0b', price: 2940, a: 1060, b: 5880, c: 245, ch: 10 },
+            { name: 'Turkuaz Bisiklet', col: '#0d9488', price: 2520, a: 1480, b: 5040, c: 210, ch: 9 },
+            { name: 'Bordo Bisiklet', col: '#be123c', price: 2460, a: 1540, b: 4920, c: 205, ch: 9 },
+            { name: 'Mavi Bisiklet', col: '#1d4ed8', price: 2760, a: 1240, b: 5520, c: 230, ch: 10 }
+        ];
+
+        function buildBikeSVG(color) {
+            return `<svg viewBox="0 0 140 72" style="width:100%; max-width:118px; height:auto;">
+                <circle cx="30" cy="48" r="18" fill="none" stroke="#1e293b" stroke-width="4.5"/>
+                <circle cx="110" cy="48" r="18" fill="none" stroke="#1e293b" stroke-width="4.5"/>
+                <circle cx="30" cy="48" r="4" fill="${color}"/><circle cx="110" cy="48" r="4" fill="${color}"/>
+                <polyline points="30,48 56,22 96,22 110,48 66,48 56,22" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>
+                <line x1="30" y1="48" x2="66" y2="48" stroke="${color}" stroke-width="4"/>
+                <line x1="50" y1="16" x2="64" y2="16" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                <polyline points="96,22 102,12 112,12" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        function renderProb25(body) {
+            const bk = BIKES[S.bikeIdx];
+            const makeOpts = (val, d1, d2) => [val - d1, val, val + d2].sort((x, y) => x - y);
+
+            body.innerHTML = `
+                <div class="scenario-card">
+                    <div class="scenario-text">
+                        🚲 <b>Problem 25 (Sayfa 134):</b> Tasarımını beğendiğin bisikleti soldan seç! Tüm <b>a, b, c ve ç</b> soruları senin seçtiğin bisikletin fiyatına (<b>${bk.price} TL</b>) göre canlı güncellenecek!
+                    </div>
+                </div>
+                <div class="workspace-grid">
+                    <div class="model-box">
+                        <div class="box-header">
+                            <span class="pill-title">🚲 Bisikletini Seç!</span>
+                            <span class="pill-stat">Seçili: ${bk.name} (${bk.price} TL)</span>
+                        </div>
+                        <div class="bike-grid">
+                            ${BIKES.map((item, idx) => `
+                                <div class="bike-card ${S.bikeIdx === idx ? 'picked' : ''}" onclick="pickBike(${idx})">
+                                    ${buildBikeSVG(item.col)}
+                                    <div style="font-size:12px; font-weight:900; color:var(--dark);">${item.name}</div>
+                                    <div class="bike-price">${item.price} TL</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="right-box">
+                        <div class="steps-stack">
+                            <div class="sub-step ${S.p25Done[0] ? 'solved' : ''}">
+                                <div class="sub-q"><b>a)</b> 4000 TL biriktirip bu bisikleti (<b>${bk.price} TL</b>) aldığında kaç TL para üstü alırsın?</div>
+                                <div class="choice-row">
+                                    ${makeOpts(bk.a, 100, 120).map(v => `<button class="choice-btn ${S.p25Done[0] && v === bk.a ? 'correct' : ''}" onclick="checkP25(0, ${v === bk.a}, this)">${fmtInt(v)} TL</button>`).join('')}
+                                </div>
+                            </div>
+                            <div class="sub-step ${S.p25Done[1] ? 'solved' : ''}">
+                                <div class="sub-q"><b>b)</b> Aynı bisikletten kardeşine de aldığında (2 adet) toplam kaç TL ödersin?</div>
+                                <div class="choice-row">
+                                    ${makeOpts(bk.b, 200, 120).map(v => `<button class="choice-btn ${S.p25Done[1] && v === bk.b ? 'correct' : ''}" onclick="checkP25(1, ${v === bk.b}, this)">${fmtInt(v)} TL</button>`).join('')}
+                                </div>
+                            </div>
+                            <div class="sub-step ${S.p25Done[2] ? 'solved' : ''}">
+                                <div class="sub-q"><b>c)</b> 1 yıl (12 ay) sonunda alabilmek için ayda kaç TL biriktirmelisin? (${bk.price} ÷ 12)</div>
+                                <div class="choice-row">
+                                    ${makeOpts(bk.c, 15, 10).map(v => `<button class="choice-btn ${S.p25Done[2] && v === bk.c ? 'correct' : ''}" onclick="checkP25(2, ${v === bk.c}, this)">${v} TL</button>`).join('')}
+                                </div>
+                            </div>
+                            <div class="sub-step ${S.p25Done[3] ? 'solved' : ''}">
+                                <div class="sub-q"><b>ç)</b> Haftada 75 TL (ayda 4×75 = <b>300 TL</b>) biriktirerek kaç ay sonra alabilirsin?</div>
+                                <div class="choice-row">
+                                    ${[bk.ch - 1, bk.ch, bk.ch + 1].map(v => `<button class="choice-btn ${S.p25Done[3] && v === bk.ch ? 'correct' : ''}" onclick="checkP25(3, ${v === bk.ch}, this)">${v} ay</button>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-bar ${stepSolved[currentIdx] ? 'visible' : ''}" id="post-bar"></div>
+                    </div>
+                </div>
+            `;
+            if (stepSolved[currentIdx]) showPostBar(`🏆 Muhteşem! Seçtiğin <b>${bk.name} (${bk.price} TL)</b> için: a) <b>${fmtInt(bk.a)} TL</b>, b) <b>${fmtInt(bk.b)} TL</b>, c) <b>${bk.c} TL</b>, ç) <b>${bk.ch} ay</b>!`);
+        }
+
+        function pickBike(idx) {
+            initAudio(); playSound('pop');
+            if (S.bikeIdx === idx) return;
+            S.bikeIdx = idx;
+            S.p25Done = [false, false, false, false];
+            renderStep();
+        }
+        function checkP25(qIdx, ok, btn) {
+            initAudio(); if (S.p25Done[qIdx]) return;
+            if (ok) {
+                S.p25Done[qIdx] = true; score += 20;
+                const bk = BIKES[S.bikeIdx];
+                if (S.p25Done.every(Boolean)) {
+                    completeStep(`🏆 Tebrikler! Seçtiğin <b>${bk.name} (${bk.price} TL)</b> için tüm soruları doğru çözdün: a) ${fmtInt(bk.a)} TL, b) ${fmtInt(bk.b)} TL, c) ${bk.c} TL, ç) ${bk.ch} ay!`);
+                } else {
+                    playSound('correct'); launchConfetti('mini');
+                }
+                renderStep();
+            } else {
+                playSound('wrong'); btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 380);
+                showToast('✖ Seçtiğin bisikletin fiyatına göre işlemi tekrar kontrol edelim!', 'err');
+            }
+        }
+
+        // ==========================================
+        // ORTAK CEVAP, TAMAMLANMA & BİLGİ KUTUSU
+        // ==========================================
+        function checkSimple(ok, btn, noteHtml) {
+            initAudio();
+            if (stepSolved[currentIdx]) return;
+            if (ok) {
+                btn.classList.add('correct');
+                completeStep(noteHtml);
+                renderStep();
+            } else {
+                playSound('wrong'); btn.classList.add('wrong');
+                setTimeout(() => btn.classList.remove('wrong'), 380);
+                showToast('✖ Soldaki etkileşimli modeli kullanarak tekrar deneyelim!', 'err');
+            }
+        }
+
+        function completeStep(noteHtml) {
+            if (!stepSolved[currentIdx]) {
+                stepSolved[currentIdx] = true;
+                score += 50;
+            }
+            playSound('fanfare');
+            launchConfetti('big');
+            updateHUD();
+            showPostBar(noteHtml);
+        }
+
+        function showPostBar(noteHtml) {
+            currentModalNote = noteHtml;
+            const bar = document.getElementById('post-bar');
+            if (!bar) return;
+            const isLast = (currentIdx === STEPS.length - 1);
+            bar.innerHTML = `
+                <button class="btn-action" onclick="openInfoModal()">💡 Bilgi Kutusunu Aç</button>
+                <button class="btn-action orange" onclick="nextStep()">${isLast ? '🏆 Atölyeyi Tamamla' : 'Sonraki Adım ➡️'}</button>
+            `;
+            bar.classList.add('visible');
+        }
+
+        function openInfoModal() {
+            playSound('tick');
+            document.getElementById('info-modal-text').innerHTML = currentModalNote;
+            const nextBtn = document.getElementById('info-modal-next');
+            nextBtn.innerText = currentIdx === STEPS.length - 1 ? '🏆 Atölyeyi Tamamla' : 'Sonraki Adım ➡️';
+            nextBtn.onclick = () => { closeInfoModal(); nextStep(); };
+            document.getElementById('info-modal').classList.add('open');
+        }
+
+        function closeInfoModal() {
+            playSound('tick');
+            document.getElementById('info-modal').classList.remove('open');
+        }
+
+        function showFinalCelebration() {
+            playSound('fanfare');
+            launchConfetti('big');
+            document.getElementById('info-modal-text').innerHTML = `
+                <b>Tebrikler! 🏆🚲🎉</b><br><br>
+                <b>Sayfa 130'dan 134'e</b> kadar olan tüm <b>Çarpma-Bölme Bileşenleri</b> ve <b>Gerçek Yaşam Problemleri</b> etkinliklerini eksiksiz tamamladın!<br><br>
+                Toplam Puanın: <b>${score} ⭐</b>
+            `;
+            const nextBtn = document.getElementById('info-modal-next');
+            nextBtn.innerText = '🔄 Baştan Oyna';
+            nextBtn.onclick = () => location.reload();
+            document.getElementById('info-modal').classList.add('open');
+        }
+
+        // ==========================================
+        // TOAST & BOLCA KONFETİ
+        // ==========================================
+        let toastTimer = null;
+        function showToast(msg, type = '') {
+            const el = document.getElementById('toast');
+            el.innerText = msg;
+            el.className = 'show' + (type ? ' ' + type : '');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        const cCanvas = document.getElementById('confetti-canvas');
+        const cCtx = cCanvas.getContext('2d');
+        let confetti = [];
+        let animId = null;
+
+        function launchConfetti(size) {
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+            const colors = ['#e02424', '#ff7a00', '#f5b800', '#58a728', '#00796b', '#1565c0'];
+            const count = size === 'big' ? 125 : 22;
+            for (let i = 0; i < count; i++) {
+                confetti.push({
+                    x: cCanvas.width * (size === 'big' ? (0.2 + Math.random() * 0.6) : 0.5),
+                    y: cCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 21,
+                    vy: -(Math.random() * 14 + 5),
+                    r: Math.random() * 5.5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1
+                });
+            }
+            if (!animId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            confetti = confetti.filter(p => p.life > 0);
+            confetti.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.45;
+                p.life -= 0.017;
+                cCtx.globalAlpha = Math.max(0, p.life);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(p.x, p.y, p.r * 1.5, p.r);
+            });
+            cCtx.globalAlpha = 1;
+            if (confetti.length > 0) animId = requestAnimationFrame(animateConfetti);
+            else { cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); animId = null; }
+        }
+
+        window.onload = function () {
+            renderStep(true);
+        };
+    </script>
+</body>
+</html>
